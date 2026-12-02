@@ -19,3 +19,13 @@ Thumbs.db
 playwright-report/
 test-results/
 blob-report/
+
+# Signing material and local secrets (defense in depth)
+*.jks
+*.keystore
+*.p12
+*.pfx
+android/app/google-services.json
+.env
+.env.*
+!.env.example

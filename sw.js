@@ -1,4 +1,5 @@
-const CACHE = "medmyst-v15";
+const CACHE = "medmyst-v16";
+const MAX_CACHE_ENTRIES = 80;
 const ASSETS = [
   "./",
   "./index.html",
@@ -40,7 +41,10 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));
+  // Precache best-effort: one missing asset must not fail the whole install.
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => Promise.all(ASSETS.map((asset) => cache.add(asset).catch(() => {}))))
+  );
   self.skipWaiting();
 });
 
@@ -53,19 +57,53 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+async function trimCache() {
+  const cache = await caches.open(CACHE);
+  const keys = await cache.keys();
+  if (keys.length <= MAX_CACHE_ENTRIES) return;
+  await Promise.all(keys.slice(0, keys.length - MAX_CACHE_ENTRIES).map((key) => cache.delete(key)));
+}
+
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET" || new URL(event.request.url).origin !== location.origin) {
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
     return;
   }
+  // Only same-origin requests. Same-origin means the app's own static assets.
+  if (url.origin !== location.origin) return;
+  // The worker script itself is managed by the browser; never pin a copy.
+  if (url.pathname.endsWith("/sw.js")) return;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(request)
       .then((response) => {
-        const copy = response.clone();
-        caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        // Cache only successful, first-party responses. Error pages and
+        // opaque/cors responses must never be replayed from the cache.
+        if (response.ok && response.type === "basic") {
+          const copy = response.clone();
+          caches
+            .open(CACHE)
+            .then((cache) => cache.put(request, copy))
+            .then(trimCache)
+            .catch(() => {});
+        }
         return response;
       })
-      .catch(() => caches.match(event.request).then((cached) => cached ?? caches.match("./index.html")))
+      .catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        // Only navigations may fall back to the app shell; an asset request
+        // that fails should fail instead of receiving HTML.
+        if (request.mode === "navigate") {
+          const fallback = await caches.match("./index.html");
+          if (fallback) return fallback;
+        }
+        return Response.error();
+      })
   );
 });
-
-

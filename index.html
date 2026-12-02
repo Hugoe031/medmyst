@@ -2,6 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!--
+      Defence-in-depth CSP. 'unsafe-inline' is required for the inline script
+      that Capacitor injects into the Android WebView; hosts that support
+      response headers (Netlify/Vercel) send a stricter policy as well.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#060a13" />
     <meta name="description" content="MedMyst: five clinical cases a day, plus practice and Word Hunt. Keep your streak alive." />
@@ -328,7 +337,7 @@
             </div>
             <div class="nickname-field">
               <label for="nickname-input">Clinician Nickname</label>
-              <input type="text" id="nickname-input" maxlength="15" placeholder="Enter name..." />
+              <input type="text" id="nickname-input" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter name..." />
             </div>
           </div>
         </div>
@@ -557,7 +566,7 @@
             We use Google AdMob for rewarded ads. You can manage your ad consent and tracking preferences in the app settings.
           </p>
           <p class="explanation" style="margin-top: 12px; font-size: 0.85em; opacity: 0.8;">
-            For the full policy, read the <a href="./PRIVACY_POLICY.md" target="_blank" id="privacy-link" style="color: var(--accent);">MedMyst Privacy Policy</a>
+            For the full policy, read the <a href="./PRIVACY_POLICY.md" target="_blank" rel="noopener" id="privacy-link" style="color: var(--accent);">MedMyst Privacy Policy</a>
           </p>
         </article>
       </section>

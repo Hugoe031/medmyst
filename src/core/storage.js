@@ -144,7 +144,9 @@ export function recordAdWatch(profile) {
 function updateCategoryStats(categories, results) {
   const next = { ...categories };
   results.forEach((result) => {
-    const cat = result.category || "Unknown";
+    const rawCat = typeof result.category === "string" && result.category ? result.category : "Unknown";
+    // Never let a data/localStorage-provided key reach Object.prototype.
+    const cat = rawCat === "__proto__" || rawCat === "constructor" || rawCat === "prototype" ? "Unknown" : rawCat;
     const current = next[cat] ?? { correct: 0, answered: 0 };
     next[cat] = {
       correct: current.correct + (result.ok ? 1 : 0),
@@ -228,6 +230,22 @@ export function accuracy(profile) {
     return null;
   }
   return Math.round((correct / answered) * 100);
+}
+
+function sanitizeCategories(value) {
+  const clean = {};
+  if (!value || typeof value !== "object") {
+    return clean;
+  }
+  Object.entries(value).forEach(([key, entry]) => {
+    if (key === "__proto__" || key === "constructor" || key === "prototype") return;
+    if (!entry || typeof entry !== "object") return;
+    clean[key] = {
+      correct: Number(entry.correct) || 0,
+      answered: Number(entry.answered) || 0
+    };
+  });
+  return clean;
 }
 
 function sanitizeLeaderboards(value) {
@@ -316,7 +334,7 @@ export function readProfile(storage) {
         bestHuntScore: Number(stats.bestHuntScore) || 0,
         fastestMs: Number.isFinite(fastest) && fastest > 0 ? fastest : null,
         answered: Number(stats.answered) || 0,
-        categories: stats.categories ?? {},
+        categories: sanitizeCategories(stats.categories),
         leaderboards: sanitizeLeaderboards(stats.leaderboards)
       },
       hunt: {

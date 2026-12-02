@@ -24,11 +24,11 @@ If you use the iOS build, MedMyst asks for permission to track your activity acr
 ## 4. Children's Privacy
 MedMyst is intended for educational use by medical students and professionals. We do not knowingly collect personal information from children under 13. If you are a parent or guardian and believe your child has provided us with personal information, please contact us.
 
-## 4. Data Security
+## 5. Data Security
 Since your data is stored locally on your device, the security of your data depends on your device's security settings. If you delete the app, your local data will be permanently removed.
 
-## 5. Changes to This Policy
+## 6. Changes to This Policy
 We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page.
 
-## 6. Contact Us
+## 7. Contact Us
 If you have any questions about this Privacy Policy, you can reach out to us via our app store listing contact information.
