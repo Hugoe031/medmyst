@@ -20,7 +20,7 @@
         "build:wordhunt": "node scripts/build-wordhunt.mjs"
     },
     "devDependencies": {
-        "@capacitor/cli": "^7.6.9",
+        "@capacitor/cli": "^8.6.3",
         "@playwright/test": "^1.65.1"
     },
     "dependencies": {
