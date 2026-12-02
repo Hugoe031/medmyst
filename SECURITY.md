@@ -24,9 +24,9 @@ This repository must never contain real signing or service secrets.
 - `android/keystore.properties`, `*.jks`, `*.keystore`, `*.p12`, `*.pfx`,
   `google-services.json`, and `.env*` are ignored by Git.
 - `android/keystore.properties.example` contains placeholders only.
-- The Android upload key is stored outside the repository and backed up in an
-  encrypted vault. It is never committed, attached to a release, or pasted into
-  an issue.
+- The Android upload key must be stored outside the repository and backed up in
+  an encrypted vault. It is never committed, attached to a release, or pasted
+  into an issue.
 - GitHub secret scanning and push protection are enabled for this repository.
 
 If signing material is ever exposed:
